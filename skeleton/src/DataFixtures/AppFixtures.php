@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\DataFixtures;
 
@@ -6,7 +6,6 @@ use App\Entity\Client;
 use App\Entity\Location;
 use App\Entity\Materiel;
 use App\Enum\StatutLocation;
-use App\Enum\TypeMateriel;
 use App\Services\ReferenceService;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -21,18 +20,15 @@ class AppFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $chaise = new Materiel();
-        $chaise->setNom('Chaise');
-        $chaise->setType(TypeMateriel::CHAISE);
+        $chaise->setLibelle('Chaise');
         $manager->persist($chaise);
 
         $bache = new Materiel();
-        $bache->setNom('Bâche');
-        $bache->setType(TypeMateriel::BACHE);
+        $bache->setLibelle('Bâche');
         $manager->persist($bache);
 
         $sono = new Materiel();
-        $sono->setNom('Sono');
-        $sono->setType(TypeMateriel::SONO);
+        $sono->setLibelle('Sono');
         $manager->persist($sono);
 
         $rows = [
@@ -45,18 +41,18 @@ class AppFixtures extends Fixture
 
         foreach ($rows as $row) {
             $client = new Client();
-            $client->setReference($this->referenceService->generate($row['num']));
-            $client->setNomComplet($row['nom']);
+            $client->setNom($row['nom']);
             $client->setTelephone($row['telephone']);
             $manager->persist($client);
 
             $location = new Location();
+            $location->setReference($this->referenceService->generate($row['num']));
             $location->setClient($client);
             $location->setMateriel($row['materiel']);
             $location->setQuantite($row['quantite']);
-            $location->setDateDebut(new \DateTimeImmutable($row['du']));
-            $location->setDateFin(new \DateTimeImmutable($row['au']));
-            $location->setStatut($row['statut']);
+            $location->setDateDebut(new \DateTime($row['du']));
+            $location->setDateFin(new \DateTime($row['au']));
+            $location->setStatut($row['statut']->value);
             $manager->persist($location);
         }
 
